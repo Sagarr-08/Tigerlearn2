@@ -1,0 +1,485 @@
+import { useState, useEffect } from "react";
+
+const MODULES = [
+  {
+    id: "python",
+    title: "Python Basics",
+    emoji: "🐍",
+    color: "#F59E0B",
+    accent: "#FDE68A",
+    duration: "6 weeks",
+    xpTotal: 600,
+    lessons: [
+      { id: 1, title: "What is Code?", content: "Code is simply instructions you give to a computer. Just like a recipe tells you how to bake a cake, code tells a computer what to do — step by step.\n\nPython is one of the friendliest languages to start with. It looks almost like English.\n\nExample:\nprint('Hello, world!')\n\nThat one line tells the computer to display the words 'Hello, world!' on screen. That's it. You just wrote your first program.\n\n💡 Key idea: Every program is just a sequence of instructions. You're the chef. Python is your kitchen.", tip: "Try Python in your browser at python.org/shell — no installation needed!", xp: 20 },
+      { id: 2, title: "Variables — Storing Information", content: "A variable is a box where you store information.\n\nname = 'Alex'\nage = 25\n\nNow whenever you type 'name', Python knows you mean 'Alex'. Whenever you type 'age', it knows you mean 25.\n\nYou can change what's in the box anytime:\nage = 26\n\nPython has different types of boxes:\n• Text (called strings): 'Hello'\n• Numbers: 42 or 3.14\n• True/False (called booleans): True or False\n\n💡 Key idea: Variables let you label and reuse information instead of repeating it everywhere.", tip: "Variable names can't have spaces. Use underscore: my_name not my name", xp: 20 },
+      { id: 3, title: "Making Decisions with If/Else", content: "Programs need to make choices. That's where if/else comes in.\n\nage = 20\n\nif age >= 18:\n    print('You can vote!')\nelse:\n    print('Too young to vote.')\n\nPython reads this as: 'IF age is 18 or more, print the first message. OTHERWISE, print the second.'\n\nYou can add more options with elif (else if):\n\nif age < 13:\n    print('Child')\nelif age < 18:\n    print('Teenager')\nelse:\n    print('Adult')\n\n💡 Key idea: if/else lets your program react differently to different situations.", tip: "Indentation (spaces at the start) matters a LOT in Python. Always use 4 spaces.", xp: 25 },
+      { id: 4, title: "Loops — Repeating Tasks", content: "What if you need to print numbers 1 to 100? You don't write 100 lines. You use a loop.\n\nfor i in range(1, 101):\n    print(i)\n\nThis says: 'For every number from 1 to 100, print it.' Done in 2 lines!\n\nThere's also a while loop, which runs as long as something is true:\n\ncount = 0\nwhile count < 5:\n    print(count)\n    count = count + 1\n\nThis prints 0, 1, 2, 3, 4 and then stops.\n\n💡 Key idea: Loops let you do the same thing many times without repeating your code.", tip: "Be careful with while loops — if the condition never becomes False, it runs forever!", xp: 25 },
+      { id: 5, title: "Functions — Reusable Blocks", content: "A function is a mini-program inside your program. You write it once and use it many times.\n\ndef greet(name):\n    print('Hello, ' + name + '!')\n\ngreet('Alex')\ngreet('Jordan')\ngreet('Sam')\n\nOutput:\nHello, Alex!\nHello, Jordan!\nHello, Sam!\n\nFunctions can also give you back a result:\n\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)  # prints 8\n\n💡 Key idea: Functions help you organize code and avoid repeating yourself.", tip: "Good function names describe what they do: calculate_total, not ct", xp: 30 },
+      { id: 6, title: "Lists — Collections of Items", content: "A list stores multiple items in one variable.\n\nfruits = ['apple', 'banana', 'mango']\n\nYou can access items by their position (starting from 0):\nprint(fruits[0])  # apple\nprint(fruits[1])  # banana\n\nAdd items:\nfruits.append('orange')\n\nLoop through a list:\nfor fruit in fruits:\n    print(fruit)\n\nThis is incredibly useful when dealing with data — imagine a list of 1000 customer names, database rows, or sensor readings.\n\n💡 Key idea: Lists let you work with groups of data instead of one item at a time.", tip: "Python lists start counting at 0, not 1. So the first item is always [0].", xp: 30 },
+      { id: 7, title: "Dictionaries — Key-Value Pairs", content: "A dictionary stores data as pairs: a key and a value. Like a real dictionary where a word (key) has a definition (value).\n\nperson = {\n    'name': 'Alex',\n    'age': 25,\n    'city': 'Dubai'\n}\n\nAccess values:\nprint(person['name'])  # Alex\nprint(person['age'])   # 25\n\nAdd or update:\nperson['job'] = 'Engineer'\n\nWhy does this matter? This is exactly how data from APIs and databases comes back to you — as dictionaries!\n\n💡 Key idea: Dictionaries are the backbone of real-world data in Python.", tip: "Keys must be unique in a dictionary — no two keys can be the same.", xp: 30 },
+      { id: 8, title: "Reading & Writing Files", content: "Programs often need to save data or read it from files.\n\nWriting to a file:\nwith open('notes.txt', 'w') as f:\n    f.write('Hello from Python!')\n\nReading from a file:\nwith open('notes.txt', 'r') as f:\n    content = f.read()\n    print(content)\n\nThe 'with' keyword automatically closes the file when you're done — good practice.\n\nYou'll use this skill constantly: reading CSV data files, saving results, logging errors.\n\n💡 Key idea: Files let your program's work survive after it stops running.", tip: "'w' overwrites the file. Use 'a' (append) to add to an existing file.", xp: 30 },
+      { id: 9, title: "Working with APIs", content: "An API lets your Python program talk to other services — weather data, sports scores, or a database.\n\nYou'll use a library called 'requests':\n\nimport requests\n\nresponse = requests.get('https://api.example.com/data')\ndata = response.json()\nprint(data)\n\nThe data comes back as a dictionary — which you already know!\n\nThis is how real applications work: your code sends a request, gets data back, and does something with it.\n\n💡 Key idea: APIs are how your program communicates with the outside world.", tip: "Always check response.status_code — 200 means success, 404 means not found.", xp: 35 },
+      { id: 10, title: "Python for Data — Pandas Intro", content: "Pandas is a Python library that makes working with data incredibly easy.\n\nimport pandas as pd\n\ndf = pd.read_csv('data.csv')\nprint(df.head())        # first 5 rows\nprint(df.columns)       # column names\nprint(df.describe())    # stats summary\n\nYou can filter:\nexpensive = df[df['price'] > 100]\n\nOr calculate:\naverage = df['price'].mean()\n\nThis is the bridge between Python and data work — and directly relevant to Tiger Data's world.\n\n💡 Key idea: Pandas turns messy data files into structured, queryable tables.", tip: "Install pandas with: pip install pandas — then import it in any Python file.", xp: 35 },
+    ]
+  },
+  {
+    id: "sql",
+    title: "SQL & PostgreSQL",
+    emoji: "🗄️",
+    color: "#3B82F6",
+    accent: "#BFDBFE",
+    duration: "6 weeks",
+    xpTotal: 600,
+    lessons: [
+      { id: 1, title: "What is a Database?", content: "A database is an organized collection of data — like a super-powered spreadsheet that can handle millions of rows and multiple connected tables.\n\nInstead of opening Excel, you write SQL (Structured Query Language) commands to ask the database questions:\n\n• Give me all customers from Dubai\n• What's the total sales this month?\n• Which products have less than 10 units in stock?\n\nPostgreSQL (Postgres) is the specific database Tiger Data is built on. It's one of the most powerful and popular databases in the world.\n\n💡 Key idea: A database stores and organizes data. SQL is how you talk to it.", tip: "SQL is pronounced 'sequel' — though 'S-Q-L' is also widely accepted!", xp: 20 },
+      { id: 2, title: "Your First Query — SELECT", content: "The most common SQL command is SELECT. It retrieves data.\n\nSELECT * FROM customers;\n\nThis says: 'Show me everything (*) from the customers table.'\n\nGet specific columns:\nSELECT name, email FROM customers;\n\nLimit results:\nSELECT name FROM customers LIMIT 10;\n\nSQL is not case-sensitive but writing commands in CAPS is convention — it makes queries easier to read.\n\n💡 Key idea: SELECT is how you ask the database to show you data.", tip: "Always end SQL statements with a semicolon (;) — it tells the database the command is done.", xp: 20 },
+      { id: 3, title: "Filtering with WHERE", content: "WHERE lets you filter which rows you get back.\n\nSELECT * FROM customers\nWHERE city = 'Dubai';\n\nYou can combine conditions:\nSELECT * FROM orders\nWHERE amount > 100 AND status = 'completed';\n\nOr use OR:\nSELECT * FROM products\nWHERE category = 'electronics' OR category = 'computers';\n\nPattern matching with LIKE:\nSELECT * FROM customers\nWHERE name LIKE 'A%';  -- names starting with A\n\n💡 Key idea: WHERE is your filter. Think of it as telling the database exactly which rows you want.", tip: "Use % as a wildcard in LIKE — 'A%' matches anything starting with A.", xp: 25 },
+      { id: 4, title: "Sorting & Counting", content: "Order your results:\nSELECT name, price FROM products\nORDER BY price DESC;  -- highest first\n\nADD ASC for lowest first (it's the default).\n\nCount rows:\nSELECT COUNT(*) FROM customers;\n\nGet totals and averages:\nSELECT SUM(amount) FROM orders;\nSELECT AVG(price) FROM products;\nSELECT MAX(price), MIN(price) FROM products;\n\nThese are called aggregate functions — they summarize data.\n\n💡 Key idea: Sorting and aggregating are how you turn raw data into meaningful insights.", tip: "COUNT(*) counts all rows. COUNT(column) skips NULL (empty) values.", xp: 25 },
+      { id: 5, title: "Grouping Data", content: "GROUP BY lets you calculate aggregates per group.\n\nSELECT city, COUNT(*) as customer_count\nFROM customers\nGROUP BY city;\n\nThis shows how many customers are in each city.\n\nFilter groups with HAVING:\nSELECT city, COUNT(*) as customer_count\nFROM customers\nGROUP BY city\nHAVING COUNT(*) > 50;\n\nThis only shows cities with more than 50 customers.\n\n💡 Key idea: GROUP BY is one of the most powerful SQL tools — it summarizes data by category.", tip: "WHERE filters rows before grouping. HAVING filters after grouping.", xp: 30 },
+      { id: 6, title: "Joining Tables", content: "Real databases have multiple related tables. JOINs connect them.\n\nImagine two tables:\n• customers (id, name, city)\n• orders (id, customer_id, amount)\n\nSELECT customers.name, orders.amount\nFROM customers\nJOIN orders ON customers.id = orders.customer_id;\n\nThis matches each order to its customer.\n\nTypes of joins:\n• INNER JOIN — only matching rows\n• LEFT JOIN — all rows from left table, matched rows from right\n• RIGHT JOIN — opposite of LEFT\n\n💡 Key idea: JOINs let you combine data from multiple tables — essential for any real query.", tip: "Start with INNER JOIN. It's the most common and easiest to understand.", xp: 35 },
+      { id: 7, title: "Creating & Modifying Tables", content: "You don't just read data — you also create and modify it.\n\nCreate a table:\nCREATE TABLE products (\n    id SERIAL PRIMARY KEY,\n    name TEXT,\n    price DECIMAL,\n    stock INT\n);\n\nInsert data:\nINSERT INTO products (name, price, stock)\nVALUES ('Laptop', 999.99, 50);\n\nUpdate data:\nUPDATE products SET price = 899.99\nWHERE name = 'Laptop';\n\nDelete data:\nDELETE FROM products WHERE stock = 0;\n\n💡 Key idea: SQL lets you build and manage the entire structure of your data.", tip: "Be VERY careful with DELETE and UPDATE — always use WHERE or you'll affect every row!", xp: 30 },
+      { id: 8, title: "Indexes — Making Queries Fast", content: "Without indexes, the database reads every single row to find your data — like reading a whole book to find one word.\n\nAn index is like a book's index — it lets the database jump straight to what you need.\n\nCREATE INDEX idx_customer_city\nON customers(city);\n\nNow queries filtering by city are much faster:\nSELECT * FROM customers WHERE city = 'Dubai';\n\nTrade-off: Indexes speed up reading but slow down writing slightly.\n\n💡 Key idea: Indexes are critical for performance — this is core to what Tiger Data optimizes.", tip: "Primary keys are automatically indexed. Add indexes on columns you filter by most often.", xp: 30 },
+      { id: 9, title: "Time-Series Data — Tiger Data's World", content: "Tiger Data (built on TimescaleDB) specializes in time-series data — data recorded over time.\n\nExamples:\n• Stock prices every second\n• Temperature sensor readings every minute\n• Server CPU usage every 5 seconds\n\nIn PostgreSQL, time is stored as TIMESTAMP:\n\nCREATE TABLE sensor_data (\n    time TIMESTAMP NOT NULL,\n    device_id INT,\n    temperature FLOAT\n);\n\nQuery recent data:\nSELECT * FROM sensor_data\nWHERE time > NOW() - INTERVAL '1 hour';\n\n💡 Key idea: Time-series is Tiger Data's specialty — understanding it puts you ahead of other candidates.", tip: "NOW() returns the current timestamp. INTERVAL lets you do time math like '1 hour' or '7 days'.", xp: 40 },
+      { id: 10, title: "Subqueries & CTEs", content: "A subquery is a query inside a query:\n\nSELECT name FROM customers\nWHERE id IN (\n    SELECT customer_id FROM orders WHERE amount > 500\n);\n\nThis gets customers who placed orders over $500.\n\nCTEs (Common Table Expressions) make complex queries readable:\n\nWITH big_orders AS (\n    SELECT customer_id, SUM(amount) as total\n    FROM orders GROUP BY customer_id\n    HAVING SUM(amount) > 1000\n)\nSELECT customers.name, big_orders.total\nFROM customers JOIN big_orders\nON customers.id = big_orders.customer_id;\n\n💡 Key idea: Subqueries and CTEs let you break complex problems into readable steps.", tip: "When a query gets too nested, switch to a CTE — it's the same result but much cleaner.", xp: 40 },
+    ]
+  },
+  {
+    id: "git",
+    title: "Git & Command Line",
+    emoji: "🔧",
+    color: "#10B981",
+    accent: "#A7F3D0",
+    duration: "2 weeks",
+    xpTotal: 200,
+    lessons: [
+      { id: 1, title: "The Terminal — Your Developer Superpower", content: "The terminal (or command line) is a text interface to your computer. Instead of clicking icons, you type commands.\n\nWhy use it? It's faster, more powerful, and every developer uses it.\n\nBasic commands:\npwd               # where am I?\nls                # list files here\ncd Documents      # move into Documents folder\ncd ..             # go up one level\nmkdir my_project  # create a folder\ntouch notes.txt   # create a file\nrm notes.txt      # delete a file\n\n💡 Key idea: The terminal gives you direct control over your computer — and it's how you'll run code, use Git, and manage servers.", tip: "On Windows, use 'Git Bash' or WSL. On Mac/Linux, Terminal is built in.", xp: 25 },
+      { id: 2, title: "What is Git?", content: "Git is a version control system. It tracks every change you make to your code.\n\nThink of it like Google Docs' version history — but for code, and much more powerful.\n\nWith Git you can:\n• Save snapshots of your work (called commits)\n• Go back to any previous version\n• Work on different features simultaneously (branches)\n• Collaborate with other developers\n\nGitHub is a website where you store your Git repositories online — like Google Drive for code.\n\n💡 Key idea: Git is non-negotiable for any developer. Every tech company uses it.", tip: "Install Git from git-scm.com — it's free and works on all platforms.", xp: 20 },
+      { id: 3, title: "Your First Git Repository", content: "A repository (repo) is a folder tracked by Git.\n\nStart tracking a project:\ngit init\n\nCheck what's changed:\ngit status\n\nStage files (tell Git what to save):\ngit add .          # stage everything\ngit add app.py     # stage one file\n\nSave a snapshot (commit):\ngit commit -m 'Add login feature'\n\nView history:\ngit log\n\nThe -m flag adds a message describing what you changed. Good messages are important — future you will thank you.\n\n💡 Key idea: init → add → commit is the core Git workflow you'll use every day.", tip: "Write commit messages as commands: 'Add login' not 'Added login'", xp: 25 },
+      { id: 4, title: "GitHub — Sharing Your Code", content: "GitHub lets you store your code online and collaborate with others.\n\nConnect your local repo to GitHub:\ngit remote add origin https://github.com/you/repo.git\n\nPush your code up:\ngit push origin main\n\nPull the latest changes down:\ngit pull origin main\n\nClone someone else's project:\ngit clone https://github.com/someone/project.git\n\nFor Tiger Data: Their code is open source on GitHub. Cloning, reading, and eventually contributing to it is a real path to getting noticed.\n\n💡 Key idea: GitHub is your public portfolio — every commit shows a hiring manager that you code.", tip: "Pin your best projects to your GitHub profile — it's the first thing recruiters look at.", xp: 25 },
+      { id: 5, title: "Branches — Safe Experimentation", content: "A branch is a parallel copy of your code where you can experiment without breaking the main version.\n\nCreate a branch:\ngit branch new-feature\n\nSwitch to it:\ngit checkout new-feature\n\n(Or both in one step:)\ngit checkout -b new-feature\n\nMake changes, commit, then merge back:\ngit checkout main\ngit merge new-feature\n\nDelete the branch when done:\ngit branch -d new-feature\n\n💡 Key idea: Branches let teams work on multiple things simultaneously without stepping on each other.", tip: "The default branch used to be called 'master' — GitHub now uses 'main'. Either works.", xp: 30 },
+    ]
+  },
+  {
+    id: "projects",
+    title: "Build Real Projects",
+    emoji: "🏗️",
+    color: "#8B5CF6",
+    accent: "#DDD6FE",
+    duration: "Ongoing",
+    xpTotal: 500,
+    lessons: [
+      { id: 1, title: "Project 1: Data Tracker", content: "Your first project: Build a simple data tracker using Python + a text file or CSV.\n\nIdea: Track something you care about daily — workouts, spending, books read, coding hours.\n\nWhat you'll build:\n1. A Python script that asks you what to log\n2. Saves entries to a CSV file with timestamps\n3. Reads back your history\n4. Calculates basic stats (total, average, streak)\n\nCode structure:\n• get_input() — asks user for data\n• save_entry() — writes to CSV\n• show_history() — reads and displays data\n• calculate_stats() — basic math on the data\n\n💡 This uses: variables, functions, loops, file reading/writing — everything from module 1!", tip: "Build something you'll actually use — motivation to finish skyrockets.", xp: 50 },
+      { id: 2, title: "Project 2: SQL Database", content: "Level up your tracker: Replace the CSV file with a real SQLite database.\n\nSQLite is a lightweight database that lives in a single file — perfect for learning.\n\nPython can talk to it directly:\nimport sqlite3\n\nconn = sqlite3.connect('tracker.db')\ncursor = conn.cursor()\n\ncursor.execute('''\n    CREATE TABLE IF NOT EXISTS entries (\n        id INTEGER PRIMARY KEY,\n        date TEXT,\n        value REAL,\n        notes TEXT\n    )\n''')\n\nNow rewrite your tracker to:\n• INSERT new entries\n• SELECT and display history\n• Use GROUP BY to summarize by week or month\n\n💡 This bridges Python + SQL — two of your core modules working together!", tip: "DB Browser for SQLite is a free GUI tool to visually inspect your .db file.", xp: 75 },
+      { id: 3, title: "Project 3: API Data Puller", content: "Pull real-world data from an API and store it in your database.\n\nGood free APIs to use:\n• OpenWeatherMap — weather data\n• CoinGecko — crypto prices\n• Rest Countries — country info\n• NASA — astronomy data\n\nYour program should:\n1. Fetch data from an API every hour (or on demand)\n2. Parse the JSON response\n3. Store relevant fields in PostgreSQL\n4. Let you query it with SQL\n\nThis is a real-world data pipeline — exactly the kind of thing Tiger Data's customers build!\n\n💡 Combines: APIs, Python, SQL, file handling — almost your entire skillset.", tip: "Store raw JSON too — you might want to re-parse it later if you missed fields.", xp: 100 },
+      { id: 4, title: "Project 4: PostgreSQL Time-Series", content: "The Tiger Data-specific project: Set up a local PostgreSQL database and simulate time-series data.\n\nSteps:\n1. Install PostgreSQL locally (free)\n2. Create a database and time-series table\n3. Write a Python script that inserts fake sensor readings every few seconds\n4. Query the data with time-range filters\n5. Calculate rolling averages over time windows\n\nSQL you'll write:\nSELECT\n    DATE_TRUNC('hour', time) as hour,\n    AVG(temperature) as avg_temp\nFROM sensor_data\nGROUP BY hour\nORDER BY hour;\n\n💡 This is Tiger Data's exact use case. Put this on GitHub and mention it in your application!", tip: "Use pgAdmin (free) as a GUI to manage your PostgreSQL database visually.", xp: 150 },
+      { id: 5, title: "Project 5: GitHub Portfolio Polish", content: "Your final step: Make your GitHub profile look like a professional developer's.\n\nFor each project:\n1. Write a clear README.md that explains:\n   • What the project does\n   • How to install and run it\n   • What technologies it uses\n   • Screenshots or example output\n2. Organize your code with comments\n3. Make sure it actually runs from scratch\n\nProfile-level:\n• Add a profile README (create a repo named after your username)\n• Pin your 3–4 best projects\n• Write a short bio mentioning databases and Python\n• Follow Tiger Data's GitHub org\n\n💡 This GitHub profile is your resume supplement — link it in every job application.", tip: "Recruiters spend ~30 seconds on a GitHub profile. Make the README impressive and fast to scan.", xp: 125 },
+    ]
+  }
+];
+
+const ACHIEVEMENTS = [
+  { id: "first_lesson", title: "First Step", desc: "Complete your first lesson", emoji: "🌱", condition: (s) => s.totalCompleted >= 1 },
+  { id: "python_done", title: "Python Trained", desc: "Complete all Python lessons", emoji: "🐍", condition: (s) => s.moduleCompletion?.python === 10 },
+  { id: "sql_done", title: "SQL Master", desc: "Complete all SQL lessons", emoji: "🗄️", condition: (s) => s.moduleCompletion?.sql === 10 },
+  { id: "git_done", title: "Git Wizard", desc: "Complete all Git lessons", emoji: "🔧", condition: (s) => s.moduleCompletion?.git === 5 },
+  { id: "streak_3", title: "On a Roll", desc: "3-day streak!", emoji: "🔥", condition: (s) => s.streak >= 3 },
+  { id: "streak_7", title: "Week Warrior", desc: "7-day streak!", emoji: "⚡", condition: (s) => s.streak >= 7 },
+  { id: "halfway", title: "Halfway There", desc: "Earn 900 XP", emoji: "🏃", condition: (s) => s.xp >= 900 },
+  { id: "tiger_ready", title: "Tiger Ready", desc: "Earn 1500 XP", emoji: "🐯", condition: (s) => s.xp >= 1500 },
+];
+
+const TOTAL_LESSONS = MODULES.reduce((a, m) => a + m.lessons.length, 0);
+
+export default function App() {
+  const [screen, setScreen] = useState("home"); // home | module | lesson | achievements
+  const [activeModule, setActiveModule] = useState(null);
+  const [activeLesson, setActiveLesson] = useState(null);
+  const [completedLessons, setCompletedLessons] = useState({});
+  const [xp, setXp] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [lastDate, setLastDate] = useState(null);
+  const [newAchievement, setNewAchievement] = useState(null);
+  const [showXpPop, setShowXpPop] = useState(false);
+  const [lastXpGain, setLastXpGain] = useState(0);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const r = await window.storage.get("coding_progress");
+        if (r) {
+          const d = JSON.parse(r.value);
+          setCompletedLessons(d.completedLessons || {});
+          setXp(d.xp || 0);
+          setStreak(d.streak || 0);
+          setLastDate(d.lastDate || null);
+        }
+      } catch (e) {}
+    };
+    load();
+  }, []);
+
+  const save = async (cl, newXp, newStreak, ld) => {
+    try {
+      await window.storage.set("coding_progress", JSON.stringify({
+        completedLessons: cl, xp: newXp, streak: newStreak, lastDate: ld
+      }));
+    } catch (e) {}
+  };
+
+  const getStats = (cl) => {
+    const totalCompleted = Object.values(cl).filter(Boolean).length;
+    const moduleCompletion = {};
+    MODULES.forEach(m => {
+      moduleCompletion[m.id] = m.lessons.filter(l => cl[`${m.id}_${l.id}`]).length;
+    });
+    return { totalCompleted, moduleCompletion };
+  };
+
+  const completeLesson = (moduleId, lesson) => {
+    const key = `${moduleId}_${lesson.id}`;
+    if (completedLessons[key]) return;
+
+    const newCL = { ...completedLessons, [key]: true };
+    const newXp = xp + lesson.xp;
+
+    const today = new Date().toDateString();
+    let newStreak = streak;
+    let newLastDate = lastDate;
+    if (lastDate !== today) {
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      newStreak = lastDate === yesterday ? streak + 1 : 1;
+      newLastDate = today;
+    }
+
+    setCompletedLessons(newCL);
+    setXp(newXp);
+    setStreak(newStreak);
+    setLastDate(newLastDate);
+    setLastXpGain(lesson.xp);
+    setShowXpPop(true);
+    setTimeout(() => setShowXpPop(false), 2000);
+
+    save(newCL, newXp, newStreak, newLastDate);
+
+    const stats = getStats(newCL);
+    const allStats = { ...stats, xp: newXp, streak: newStreak };
+    const earned = ACHIEVEMENTS.find(a => !checkAchievement(a.id, completedLessons, xp, streak) && a.condition(allStats));
+    if (earned) {
+      setNewAchievement(earned);
+      setTimeout(() => setNewAchievement(null), 3500);
+    }
+  };
+
+  const checkAchievement = (id, cl, xpVal, strVal) => {
+    const stats = { ...getStats(cl), xp: xpVal, streak: strVal };
+    const a = ACHIEVEMENTS.find(a => a.id === id);
+    return a ? a.condition(stats) : false;
+  };
+
+  const totalCompleted = Object.values(completedLessons).filter(Boolean).length;
+  const totalXpMax = MODULES.reduce((a, m) => a + m.lessons.reduce((b, l) => b + l.xp, 0), 0);
+  const overallProgress = Math.round((totalCompleted / TOTAL_LESSONS) * 100);
+
+  const unlockedAchievements = ACHIEVEMENTS.filter(a =>
+    a.condition({ ...getStats(completedLessons), xp, streak })
+  );
+
+  if (screen === "lesson" && activeModule && activeLesson) {
+    const mod = MODULES.find(m => m.id === activeModule);
+    const lesson = mod.lessons.find(l => l.id === activeLesson);
+    const key = `${activeModule}_${lesson.id}`;
+    const done = completedLessons[key];
+    const lessonIdx = mod.lessons.findIndex(l => l.id === activeLesson);
+    const hasNext = lessonIdx < mod.lessons.length - 1;
+
+    return (
+      <div style={{ minHeight: "100vh", background: "#0F0F0F", color: "#F5F5F0", fontFamily: "'Georgia', serif", padding: "0" }}>
+        <div style={{ background: mod.color, padding: "16px 20px", display: "flex", alignItems: "center", gap: "12px" }}>
+          <button onClick={() => setScreen("module")} style={{ background: "rgba(0,0,0,0.2)", border: "none", color: "#fff", borderRadius: "50%", width: 36, height: 36, fontSize: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>←</button>
+          <div>
+            <div style={{ fontSize: 11, opacity: 0.8, fontFamily: "monospace", letterSpacing: 2, textTransform: "uppercase" }}>{mod.title}</div>
+            <div style={{ fontSize: 15, fontWeight: "bold" }}>Lesson {lesson.id}: {lesson.title}</div>
+          </div>
+          {done && <div style={{ marginLeft: "auto", background: "rgba(0,0,0,0.2)", padding: "4px 10px", borderRadius: 20, fontSize: 12 }}>✓ Done</div>}
+        </div>
+
+        <div style={{ padding: "24px 20px", maxWidth: 600, margin: "0 auto" }}>
+          <div style={{ background: "#1A1A1A", borderRadius: 16, padding: "24px", marginBottom: 20, border: "1px solid #2A2A2A" }}>
+            {lesson.content.split("\n").map((line, i) => (
+              <div key={i} style={{
+                fontFamily: line.startsWith("import ") || line.startsWith("SELECT") || line.startsWith("print") || line.startsWith("def ") || line.startsWith("for ") || line.startsWith("if ") || line.startsWith("with ") || line.startsWith("CREATE") || line.startsWith("INSERT") || line.startsWith("UPDATE") || line.startsWith("DELETE") || line.startsWith("git ") || line.startsWith("pwd") || line.startsWith("ls") || line.startsWith("cd") || line.startsWith("age") || line.startsWith("name") || line.startsWith("count") || line.startsWith("person") || line.startsWith("fruits") || line.startsWith("result") || line.startsWith("conn") || line.startsWith("cursor") || line.startsWith("response") ? "'Courier New', monospace" : "inherit",
+                background: line.startsWith("import ") || line.startsWith("SELECT") || line.startsWith("print") || line.startsWith("def ") || line.startsWith("for ") || line.startsWith("if ") || line.startsWith("with ") || line.startsWith("CREATE") || line.startsWith("INSERT") || line.startsWith("UPDATE") || line.startsWith("DELETE") || line.startsWith("git ") || line.startsWith("pwd") || line.startsWith("ls") || line.startsWith("cd") || line.startsWith("age") || line.startsWith("name =") || line.startsWith("count") || line.startsWith("person") || line.startsWith("fruits") || line.startsWith("result") || line.startsWith("conn") || line.startsWith("cursor") || line.startsWith("response") ? "#0D2137" : "transparent",
+                color: line.startsWith("💡") ? mod.accent : line === "" ? "inherit" : "#E8E8E0",
+                fontSize: line.startsWith("💡") ? 14 : 14,
+                lineHeight: 1.7,
+                padding: "2px 6px",
+                borderRadius: 4,
+                marginBottom: line === "" ? 10 : 2,
+                fontWeight: line.startsWith("💡") ? "600" : "normal",
+              }}>
+                {line || "\u00A0"}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ background: "#1A2A1A", borderRadius: 12, padding: "14px 16px", marginBottom: 20, border: `1px solid ${mod.color}44`, display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <span style={{ fontSize: 20 }}>💡</span>
+            <div>
+              <div style={{ fontSize: 11, fontFamily: "monospace", color: mod.color, letterSpacing: 1, marginBottom: 4 }}>PRO TIP</div>
+              <div style={{ fontSize: 13, color: "#C0C0B8", lineHeight: 1.6 }}>{lesson.tip}</div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ fontSize: 13, color: "#888", fontFamily: "monospace" }}>+{lesson.xp} XP</div>
+            {!done ? (
+              <button
+                onClick={() => { completeLesson(activeModule, lesson); }}
+                style={{ background: mod.color, color: "#000", border: "none", borderRadius: 12, padding: "14px 28px", fontWeight: "bold", fontSize: 15, cursor: "pointer", flex: 1 }}
+              >
+                ✓ Mark Complete
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  if (hasNext) {
+                    setActiveLesson(mod.lessons[lessonIdx + 1].id);
+                  } else {
+                    setScreen("module");
+                  }
+                }}
+                style={{ background: "#2A2A2A", color: "#E8E8E0", border: `1px solid ${mod.color}`, borderRadius: 12, padding: "14px 28px", fontWeight: "bold", fontSize: 15, cursor: "pointer", flex: 1 }}
+              >
+                {hasNext ? "Next Lesson →" : "Back to Module"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "module" && activeModule) {
+    const mod = MODULES.find(m => m.id === activeModule);
+    const modCompleted = mod.lessons.filter(l => completedLessons[`${mod.id}_${l.id}`]).length;
+    const modProgress = Math.round((modCompleted / mod.lessons.length) * 100);
+
+    return (
+      <div style={{ minHeight: "100vh", background: "#0F0F0F", color: "#F5F5F0", fontFamily: "'Georgia', serif" }}>
+        <div style={{ background: `linear-gradient(135deg, ${mod.color}33, #0F0F0F)`, padding: "28px 20px 20px", borderBottom: "1px solid #1A1A1A" }}>
+          <button onClick={() => setScreen("home")} style={{ background: "none", border: "none", color: "#888", fontSize: 13, cursor: "pointer", marginBottom: 12, padding: 0 }}>← Back</button>
+          <div style={{ fontSize: 40, marginBottom: 8 }}>{mod.emoji}</div>
+          <div style={{ fontSize: 24, fontWeight: "bold", marginBottom: 4 }}>{mod.title}</div>
+          <div style={{ fontSize: 13, color: "#888", marginBottom: 16 }}>{mod.duration} · {mod.lessons.length} lessons</div>
+          <div style={{ background: "#1A1A1A", borderRadius: 8, height: 8, overflow: "hidden" }}>
+            <div style={{ width: `${modProgress}%`, height: "100%", background: mod.color, borderRadius: 8, transition: "width 0.5s" }} />
+          </div>
+          <div style={{ fontSize: 12, color: "#888", marginTop: 6 }}>{modCompleted}/{mod.lessons.length} lessons · {modProgress}% complete</div>
+        </div>
+
+        <div style={{ padding: "16px 20px" }}>
+          {mod.lessons.map((lesson, idx) => {
+            const done = completedLessons[`${mod.id}_${lesson.id}`];
+            const locked = idx > 0 && !completedLessons[`${mod.id}_${mod.lessons[idx - 1].id}`];
+            return (
+              <div
+                key={lesson.id}
+                onClick={() => { if (!locked) { setActiveLesson(lesson.id); setScreen("lesson"); } }}
+                style={{
+                  background: done ? "#1A2A1A" : locked ? "#111" : "#1A1A1A",
+                  border: `1px solid ${done ? mod.color + "66" : locked ? "#1A1A1A" : "#2A2A2A"}`,
+                  borderRadius: 14,
+                  padding: "16px",
+                  marginBottom: 10,
+                  cursor: locked ? "not-allowed" : "pointer",
+                  opacity: locked ? 0.5 : 1,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 14,
+                  transition: "all 0.2s"
+                }}
+              >
+                <div style={{
+                  width: 38, height: 38, borderRadius: "50%",
+                  background: done ? mod.color : locked ? "#222" : "#2A2A2A",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: 16, fontWeight: "bold", color: done ? "#000" : "#888",
+                  flexShrink: 0
+                }}>
+                  {done ? "✓" : locked ? "🔒" : lesson.id}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 14, fontWeight: "600", color: locked ? "#555" : "#E8E8E0", marginBottom: 2 }}>{lesson.title}</div>
+                  <div style={{ fontSize: 12, color: "#666", fontFamily: "monospace" }}>+{lesson.xp} XP</div>
+                </div>
+                {!locked && !done && <div style={{ color: "#555", fontSize: 18 }}>›</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "achievements") {
+    return (
+      <div style={{ minHeight: "100vh", background: "#0F0F0F", color: "#F5F5F0", fontFamily: "'Georgia', serif" }}>
+        <div style={{ padding: "28px 20px 16px", borderBottom: "1px solid #1A1A1A" }}>
+          <button onClick={() => setScreen("home")} style={{ background: "none", border: "none", color: "#888", fontSize: 13, cursor: "pointer", marginBottom: 12, padding: 0 }}>← Back</button>
+          <div style={{ fontSize: 24, fontWeight: "bold" }}>🏆 Achievements</div>
+          <div style={{ fontSize: 13, color: "#888", marginTop: 4 }}>{unlockedAchievements.length}/{ACHIEVEMENTS.length} unlocked</div>
+        </div>
+        <div style={{ padding: "16px 20px" }}>
+          {ACHIEVEMENTS.map(a => {
+            const unlocked = a.condition({ ...getStats(completedLessons), xp, streak });
+            return (
+              <div key={a.id} style={{
+                background: unlocked ? "#1A1A2A" : "#111",
+                border: `1px solid ${unlocked ? "#8B5CF666" : "#1A1A1A"}`,
+                borderRadius: 14, padding: "16px", marginBottom: 10,
+                opacity: unlocked ? 1 : 0.5,
+                display: "flex", gap: 14, alignItems: "center"
+              }}>
+                <div style={{ fontSize: 32, filter: unlocked ? "none" : "grayscale(1)" }}>{a.emoji}</div>
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: "bold", color: unlocked ? "#E8E8E0" : "#555" }}>{a.title}</div>
+                  <div style={{ fontSize: 13, color: "#666", marginTop: 2 }}>{a.desc}</div>
+                </div>
+                {unlocked && <div style={{ marginLeft: "auto", color: "#8B5CF6", fontSize: 12, fontFamily: "monospace" }}>UNLOCKED</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // HOME
+  return (
+    <div style={{ minHeight: "100vh", background: "#0F0F0F", color: "#F5F5F0", fontFamily: "'Georgia', serif", paddingBottom: 40 }}>
+      {/* XP Pop */}
+      {showXpPop && (
+        <div style={{
+          position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)",
+          background: "#F59E0B", color: "#000", padding: "10px 24px", borderRadius: 30,
+          fontWeight: "bold", fontSize: 16, zIndex: 999, fontFamily: "monospace",
+          animation: "fadeUp 2s ease-out"
+        }}>
+          +{lastXpGain} XP ✨
+        </div>
+      )}
+
+      {/* Achievement Pop */}
+      {newAchievement && (
+        <div style={{
+          position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)",
+          background: "#8B5CF6", color: "#fff", padding: "14px 24px", borderRadius: 16,
+          fontWeight: "bold", zIndex: 999, textAlign: "center", minWidth: 220,
+          boxShadow: "0 8px 32px rgba(139,92,246,0.4)"
+        }}>
+          <div style={{ fontSize: 28 }}>{newAchievement.emoji}</div>
+          <div style={{ fontSize: 14, marginTop: 4 }}>Achievement Unlocked!</div>
+          <div style={{ fontSize: 16, fontWeight: "900" }}>{newAchievement.title}</div>
+        </div>
+      )}
+
+      {/* Header */}
+      <div style={{ padding: "32px 20px 20px", background: "linear-gradient(180deg, #1A0A00 0%, #0F0F0F 100%)" }}>
+        <div style={{ fontSize: 11, fontFamily: "monospace", letterSpacing: 3, color: "#F59E0B", marginBottom: 6, textTransform: "uppercase" }}>Tiger Data Prep</div>
+        <div style={{ fontSize: 26, fontWeight: "bold", lineHeight: 1.2, marginBottom: 4 }}>Your Coding<br />Roadmap 🐯</div>
+
+        {/* Stats Bar */}
+        <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
+          <div style={{ flex: 1, background: "#1A1A1A", borderRadius: 12, padding: "12px", textAlign: "center", border: "1px solid #2A2A2A" }}>
+            <div style={{ fontSize: 22, fontWeight: "bold", color: "#F59E0B", fontFamily: "monospace" }}>{xp}</div>
+            <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>XP Earned</div>
+          </div>
+          <div style={{ flex: 1, background: "#1A1A1A", borderRadius: 12, padding: "12px", textAlign: "center", border: "1px solid #2A2A2A" }}>
+            <div style={{ fontSize: 22, fontWeight: "bold", color: "#EF4444", fontFamily: "monospace" }}>{streak}🔥</div>
+            <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>Day Streak</div>
+          </div>
+          <div style={{ flex: 1, background: "#1A1A1A", borderRadius: 12, padding: "12px", textAlign: "center", border: "1px solid #2A2A2A" }}>
+            <div style={{ fontSize: 22, fontWeight: "bold", color: "#10B981", fontFamily: "monospace" }}>{overallProgress}%</div>
+            <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>Complete</div>
+          </div>
+        </div>
+
+        {/* Overall Progress */}
+        <div style={{ marginTop: 16 }}>
+          <div style={{ background: "#1A1A1A", borderRadius: 8, height: 6, overflow: "hidden" }}>
+            <div style={{ width: `${overallProgress}%`, height: "100%", background: "linear-gradient(90deg, #F59E0B, #EF4444)", borderRadius: 8, transition: "width 0.8s" }} />
+          </div>
+          <div style={{ fontSize: 11, color: "#555", marginTop: 4, fontFamily: "monospace" }}>{totalCompleted}/{TOTAL_LESSONS} lessons · {xp}/{totalXpMax} XP</div>
+        </div>
+      </div>
+
+      {/* Modules */}
+      <div style={{ padding: "8px 20px" }}>
+        <div style={{ fontSize: 11, fontFamily: "monospace", letterSpacing: 2, color: "#666", marginBottom: 12, textTransform: "uppercase" }}>Learning Modules</div>
+        {MODULES.map((mod, idx) => {
+          const modCompleted = mod.lessons.filter(l => completedLessons[`${mod.id}_${l.id}`]).length;
+          const modProgress = Math.round((modCompleted / mod.lessons.length) * 100);
+          const isLocked = idx > 0 && MODULES[idx - 1].lessons.filter(l => completedLessons[`${MODULES[idx - 1].id}_${l.id}`]).length < Math.ceil(MODULES[idx - 1].lessons.length * 0.5);
+
+          return (
+            <div
+              key={mod.id}
+              onClick={() => { if (!isLocked) { setActiveModule(mod.id); setScreen("module"); } }}
+              style={{
+                background: "#141414",
+                border: `1px solid ${modProgress > 0 ? mod.color + "44" : "#222"}`,
+                borderRadius: 18,
+                padding: "20px",
+                marginBottom: 14,
+                cursor: isLocked ? "not-allowed" : "pointer",
+                opacity: isLocked ? 0.45 : 1,
+                transition: "all 0.2s",
+                position: "relative",
+                overflow: "hidden"
+              }}
+            >
+              <div style={{ position: "absolute", top: 0, right: 0, width: 80, height: 80, background: `radial-gradient(circle at top right, ${mod.color}22, transparent)`, borderRadius: "0 18px 0 0" }} />
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
+                <div style={{ fontSize: 36 }}>{mod.emoji}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 16, fontWeight: "bold", marginBottom: 2 }}>{mod.title}</div>
+                  <div style={{ fontSize: 12, color: "#666", marginBottom: 12 }}>{mod.duration} · {mod.lessons.length} lessons</div>
+                  <div style={{ background: "#0A0A0A", borderRadius: 6, height: 5, overflow: "hidden" }}>
+                    <div style={{ width: `${modProgress}%`, height: "100%", background: mod.color, borderRadius: 6, transition: "width 0.5s" }} />
+                  </div>
+                  <div style={{ fontSize: 11, color: "#555", marginTop: 4, fontFamily: "monospace" }}>
+                    {isLocked ? "🔒 Complete 50% of previous module" : `${modCompleted}/${mod.lessons.length} · ${modProgress}%`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Achievements Button */}
+      <div style={{ padding: "0 20px" }}>
+        <button
+          onClick={() => setScreen("achievements")}
+          style={{
+            width: "100%", background: "#1A1A2A", border: "1px solid #8B5CF644",
+            borderRadius: 14, padding: "16px", cursor: "pointer", color: "#E8E8E0",
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            fontFamily: "'Georgia', serif", fontSize: 15
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ fontSize: 24 }}>🏆</span>
+            <div style={{ textAlign: "left" }}>
+              <div style={{ fontWeight: "bold" }}>Achievements</div>
+              <div style={{ fontSize: 12, color: "#8B5CF6", marginTop: 1 }}>{unlockedAchievements.length}/{ACHIEVEMENTS.length} unlocked</div>
+            </div>
+          </div>
+          <span style={{ color: "#555" }}>›</span>
+        </button>
+      </div>
+
+      <style>{`@keyframes fadeUp { 0% { opacity:0; transform:translateX(-50%) translateY(10px); } 20% { opacity:1; transform:translateX(-50%) translateY(0); } 80% { opacity:1; } 100% { opacity:0; transform:translateX(-50%) translateY(-10px); } }`}</style>
+    </div>
+  );
+}
